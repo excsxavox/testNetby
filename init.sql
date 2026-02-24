@@ -7,7 +7,6 @@
 -- USE InventoryDB;
 -- GO
 
--- Tabla de Productos
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Products')
 BEGIN
     CREATE TABLE Products (
@@ -27,7 +26,6 @@ BEGIN
 END
 GO
 
--- Tabla de Transacciones
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Transactions')
 BEGIN
     CREATE TABLE Transactions (

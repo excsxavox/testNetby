@@ -5,13 +5,21 @@ import { RouterLink, ActivatedRoute } from '@angular/router';
 import { ProductService, Product } from '../../../core/services/product.service';
 import { TransactionService, Transaction, PagedTransactions } from '../../../core/services/transaction.service';
 
-type FilterType = 'productId' | 'type' | 'from' | 'to' | 'category' | 'productName';
+type FilterType = 'productId' | 'type' | 'from' | 'to' | 'category' | 'productName' | 'productCreatedFrom' | 'productCreatedTo';
 
-interface ActiveFilter {
-  id: FilterType;
-  label: string;
-  value: string;
-}
+const ALL_FILTERS: { id: FilterType; label: string }[] = [
+  { id: 'productName', label: 'Nombre producto' },
+  { id: 'category', label: 'Categoría' },
+  { id: 'productCreatedFrom', label: 'Fecha creación desde' },
+  { id: 'productCreatedTo', label: 'Fecha creación hasta' },
+  { id: 'productId', label: 'ID Producto (transacciones)' },
+  { id: 'type', label: 'Tipo transacción' },
+  { id: 'from', label: 'Fecha desde' },
+  { id: 'to', label: 'Fecha hasta' }
+];
+
+const PRODUCT_FILTER_IDS: FilterType[] = ['productName', 'category', 'productCreatedFrom', 'productCreatedTo'];
+const TRANSACTION_FILTER_IDS: FilterType[] = ['productId', 'type', 'from', 'to'];
 
 @Component({
   selector: 'app-search-filters',
@@ -21,15 +29,17 @@ interface ActiveFilter {
   styleUrl: './search-filters.component.css'
 })
 export class SearchFiltersComponent implements OnInit {
-  activeFilters: ActiveFilter[] = [];
-  availableFilters: { id: FilterType; label: string }[] = [
-    { id: 'productName', label: 'Nombre producto' },
-    { id: 'category', label: 'Categoría' },
-    { id: 'productId', label: 'ID Producto (transacciones)' },
-    { id: 'type', label: 'Tipo transacción' },
-    { id: 'from', label: 'Fecha desde' },
-    { id: 'to', label: 'Fecha hasta' }
-  ];
+  filterValues: Record<FilterType, string> = ALL_FILTERS.reduce((acc, f) => ({ ...acc, [f.id]: '' }), {} as Record<FilterType, string>);
+  filterPlaceholders: Record<FilterType, string> = {
+    productName: 'Ej. Laptop, Monitor',
+    category: 'Ej. Electrónica, Oficina',
+    productCreatedFrom: '',
+    productCreatedTo: '',
+    productId: 'UUID del producto',
+    type: '',
+    from: '',
+    to: ''
+  };
   products: Product[] = [];
   transactions: Transaction[] = [];
   totalProducts = 0;
@@ -40,7 +50,6 @@ export class SearchFiltersComponent implements OnInit {
   loadingProducts = false;
   loadingTransactions = false;
   viewMode: 'products' | 'transactions' | 'both' = 'both';
-  /** Cuando se filtra por productId, datos del producto para historial (nombre y stock). */
   productForHistory: Product | null = null;
 
   constructor(
@@ -52,42 +61,38 @@ export class SearchFiltersComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParams.subscribe(q => {
       const productId = q['productId'];
-      if (productId && !this.activeFilters.some(f => f.id === 'productId')) {
-        this.addFilter('productId');
-        this.setFilterValue('productId', productId);
+      if (productId) {
+        this.filterValues['productId'] = productId;
         this.viewMode = 'transactions';
       }
     });
     this.runSearch();
   }
 
-  isFilterActive(id: FilterType): boolean {
-    return this.activeFilters.some(f => f.id === id);
-  }
-
-  addFilter(id: FilterType): void {
-    if (this.isFilterActive(id)) return;
-    const a = this.availableFilters.find(x => x.id === id);
-    this.activeFilters.push({ id, label: a?.label ?? id, value: '' });
-  }
-
-  removeFilter(id: FilterType): void {
-    this.activeFilters = this.activeFilters.filter(f => f.id !== id);
-    this.runSearch();
+  get filtersForCurrentView(): { id: FilterType; label: string }[] {
+    if (this.viewMode === 'products') return ALL_FILTERS.filter(x => PRODUCT_FILTER_IDS.includes(x.id));
+    if (this.viewMode === 'transactions') return ALL_FILTERS.filter(x => TRANSACTION_FILTER_IDS.includes(x.id));
+    return ALL_FILTERS;
   }
 
   getFilterValue(id: FilterType): string {
-    return this.activeFilters.find(f => f.id === id)?.value ?? '';
+    return this.filterValues[id] ?? '';
   }
 
   setFilterValue(id: FilterType, value: string): void {
-    const f = this.activeFilters.find(x => x.id === id);
-    if (f) f.value = value;
+    this.filterValues[id] = value;
+  }
+
+  setViewMode(mode: 'products' | 'transactions' | 'both'): void {
+    this.viewMode = mode;
+    this.runSearch();
   }
 
   runSearch(): void {
     const category = this.getFilterValue('category');
     const productName = this.getFilterValue('productName');
+    const productCreatedFrom = this.getFilterValue('productCreatedFrom');
+    const productCreatedTo = this.getFilterValue('productCreatedTo');
     const productId = this.getFilterValue('productId');
     const type = this.getFilterValue('type');
     const from = this.getFilterValue('from');
@@ -95,7 +100,7 @@ export class SearchFiltersComponent implements OnInit {
 
     if (this.viewMode === 'products' || this.viewMode === 'both') {
       this.loadingProducts = true;
-      this.productService.getList(category || undefined, productName || undefined, 1, this.pageSize).subscribe({
+      this.productService.getList(category || undefined, productName || undefined, productCreatedFrom || undefined, productCreatedTo || undefined, 1, this.pageSize).subscribe({
         next: (r) => { this.products = r.items; this.totalProducts = r.total; this.loadingProducts = false; },
         error: () => { this.loadingProducts = false; }
       });
@@ -125,5 +130,9 @@ export class SearchFiltersComponent implements OnInit {
 
   formatDate(d: string): string {
     return new Date(d).toLocaleString();
+  }
+
+  getPlaceholder(filterId: FilterType): string {
+    return this.filterPlaceholders[filterId] || '';
   }
 }

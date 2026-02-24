@@ -32,7 +32,7 @@ export class ProductListComponent implements OnInit {
 
   load(): void {
     this.loading = true;
-    this.productService.getList(this.categoryFilter || undefined, this.nameFilter || undefined, this.page, this.pageSize).subscribe({
+    this.productService.getList(this.categoryFilter || undefined, this.nameFilter || undefined, undefined, undefined, this.page, this.pageSize).subscribe({
       next: (r) => { this.result = r; this.loading = false; },
       error: (err) => { this.notif.error(getErrorMessage(err, 'Error al cargar productos')); this.loading = false; }
     });

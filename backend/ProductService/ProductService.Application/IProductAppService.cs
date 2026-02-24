@@ -4,7 +4,7 @@ namespace ProductService.Application;
 
 public interface IProductAppService
 {
-    Task<(List<Product> Items, int Total)> GetAllAsync(string? category, string? nameSearch, int page, int pageSize);
+    Task<(List<Product> Items, int Total)> GetAllAsync(string? category, string? nameSearch, DateTime? createdFrom, DateTime? createdTo, int page, int pageSize);
     Task<Product?> GetByIdAsync(Guid id);
     Task<Product> CreateAsync(Product product);
     Task<Product?> UpdateAsync(Guid id, Product product);

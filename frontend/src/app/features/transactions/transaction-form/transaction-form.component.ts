@@ -66,7 +66,7 @@ export class TransactionFormComponent implements OnInit {
   }
 
   loadProducts(): void {
-    this.productService.getList(undefined, undefined, 1, 500).subscribe({
+    this.productService.getList(undefined, undefined, undefined, undefined, 1, 500).subscribe({
       next: (r) => { this.products = r.items; }
     });
   }

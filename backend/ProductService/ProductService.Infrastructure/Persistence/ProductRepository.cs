@@ -13,13 +13,17 @@ public class ProductRepository : IProductRepository
         _db = db;
     }
 
-    public async Task<(List<Product> Items, int Total)> GetAllAsync(string? category, string? nameSearch, int page, int pageSize)
+    public async Task<(List<Product> Items, int Total)> GetAllAsync(string? category, string? nameSearch, DateTime? createdFrom, DateTime? createdTo, int page, int pageSize)
     {
         var q = _db.Products.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(category))
             q = q.Where(p => p.Category == category);
         if (!string.IsNullOrWhiteSpace(nameSearch))
             q = q.Where(p => p.Name.Contains(nameSearch));
+        if (createdFrom.HasValue)
+            q = q.Where(p => p.CreatedAt >= createdFrom.Value);
+        if (createdTo.HasValue)
+            q = q.Where(p => p.CreatedAt < createdTo.Value.AddDays(1));
         var total = await q.CountAsync();
         var items = await q
             .OrderBy(p => p.Name)

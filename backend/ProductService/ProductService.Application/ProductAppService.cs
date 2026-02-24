@@ -12,8 +12,8 @@ public class ProductAppService : IProductAppService
         _repository = repository;
     }
 
-    public Task<(List<Product> Items, int Total)> GetAllAsync(string? category, string? nameSearch, int page, int pageSize)
-        => _repository.GetAllAsync(category, nameSearch, page, pageSize);
+    public Task<(List<Product> Items, int Total)> GetAllAsync(string? category, string? nameSearch, DateTime? createdFrom, DateTime? createdTo, int page, int pageSize)
+        => _repository.GetAllAsync(category, nameSearch, createdFrom, createdTo, page, pageSize);
 
     public Task<Product?> GetByIdAsync(Guid id)
         => _repository.GetByIdAsync(id);

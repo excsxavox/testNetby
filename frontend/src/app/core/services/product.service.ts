@@ -30,10 +30,12 @@ export class ProductService {
 
   constructor(private http: HttpClient) {}
 
-  getList(category?: string, name?: string, page = 1, pageSize = 10): Observable<PagedResult<Product>> {
+  getList(category?: string, name?: string, createdFrom?: string, createdTo?: string, page = 1, pageSize = 10): Observable<PagedResult<Product>> {
     let params = new HttpParams().set('page', page).set('pageSize', pageSize);
     if (category) params = params.set('category', category);
     if (name) params = params.set('name', name);
+    if (createdFrom) params = params.set('createdFrom', createdFrom);
+    if (createdTo) params = params.set('createdTo', createdTo);
     return this.http.get<ApiResponse<PagedResult<Product>>>(this.baseUrl, { params }).pipe(
       map(r => r.data!)
     );

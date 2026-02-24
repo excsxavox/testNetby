@@ -16,15 +16,17 @@ public class ProductsController : ControllerBase
         _productAppService = productAppService;
     }
 
-    /// <summary>Obtiene el listado paginado de productos, con filtros opcionales por categoría y nombre.</summary>
+    /// <summary>Obtiene el listado paginado de productos, con filtros opcionales por categoría, nombre y fecha de creación.</summary>
     [HttpGet]
     public async Task<ActionResult<ApiResponse<PagedResult<Product>>>> Get(
         [FromQuery] string? category,
         [FromQuery] string? name,
+        [FromQuery] DateTime? createdFrom,
+        [FromQuery] DateTime? createdTo,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10)
     {
-        var (list, total) = await _productAppService.GetAllAsync(category, name, page, pageSize);
+        var (list, total) = await _productAppService.GetAllAsync(category, name, createdFrom, createdTo, page, pageSize);
         var data = new PagedResult<Product> { Items = list, Total = total, Page = page, PageSize = pageSize };
         return Ok(ApiResponse.Ok(data, "Listado de productos"));
     }

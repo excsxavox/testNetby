@@ -2,42 +2,44 @@
   <h1>Búsqueda con filtros dinámicos</h1>
 </div>
 
-<div class="filter-setup">
-  <p><strong>Agregar filtro:</strong></p>
-  <div class="filter-buttons">
-    <button type="button" class="btn btn-sm" *ngFor="let af of availableFilters"
-            [disabled]="isFilterActive(af.id)"
-            (click)="addFilter(af.id)">{{ af.label }}</button>
+<fieldset class="view-mode view-mode-first">
+  <legend class="view-mode-legend">Ver resultados</legend>
+  <p class="view-mode-hint">Elija qué desea buscar; los filtros disponibles cambiarán según la opción.</p>
+  <div class="view-mode-options">
+    <button type="button" class="view-mode-btn" [class.active]="viewMode === 'both'" (click)="setViewMode('both')">
+      Ambos
+    </button>
+    <button type="button" class="view-mode-btn" [class.active]="viewMode === 'products'" (click)="setViewMode('products')">
+      Solo productos
+    </button>
+    <button type="button" class="view-mode-btn" [class.active]="viewMode === 'transactions'" (click)="setViewMode('transactions')">
+      Solo transacciones
+    </button>
   </div>
-</div>
+</fieldset>
 
-<div class="active-filters" *ngIf="activeFilters.length">
-  <p><strong>Filtros activos:</strong></p>
-  <div class="filter-row" *ngFor="let f of activeFilters">
-    <label>{{ f.label }}</label>
-    <input *ngIf="f.id === 'from' || f.id === 'to'" type="date" [value]="f.value" (input)="setFilterValue(f.id, $any($event.target).value)" />
-    <select *ngIf="f.id === 'type'" [value]="f.value" (change)="setFilterValue(f.id, $any($event.target).value)">
-      <option value="">Todos</option>
-      <option value="Compra">Compra</option>
-      <option value="Venta">Venta</option>
-    </select>
-    <input *ngIf="f.id !== 'from' && f.id !== 'to' && f.id !== 'type'" type="text" [value]="f.value" (input)="setFilterValue(f.id, $any($event.target).value)" [placeholder]="f.label" />
-    <button type="button" class="btn btn-sm btn-danger" (click)="removeFilter(f.id)">Quitar</button>
+<div class="filters-card">
+  <h2 class="filters-card-title">Filtros de búsqueda</h2>
+  <p class="filters-card-hint">Complete los filtros que desee y pulse Buscar. Los filtros mostrados dependen de «Ver resultados».</p>
+  <div class="filter-grid">
+    <div class="filter-field" *ngFor="let f of filtersForCurrentView">
+      <label [for]="'filter-' + f.id">{{ f.label }}</label>
+      <input *ngIf="f.id === 'from' || f.id === 'to' || f.id === 'productCreatedFrom' || f.id === 'productCreatedTo'"
+             [id]="'filter-' + f.id" type="date" [ngModel]="getFilterValue(f.id)" (ngModelChange)="setFilterValue(f.id, $event)" />
+      <select *ngIf="f.id === 'type'" [id]="'filter-' + f.id" [ngModel]="getFilterValue(f.id)" (ngModelChange)="setFilterValue(f.id, $event)">
+        <option value="">Todos</option>
+        <option value="Compra">Compra</option>
+        <option value="Venta">Venta</option>
+      </select>
+      <input *ngIf="f.id !== 'from' && f.id !== 'to' && f.id !== 'type' && f.id !== 'productCreatedFrom' && f.id !== 'productCreatedTo'"
+             [id]="'filter-' + f.id" type="text" [ngModel]="getFilterValue(f.id)" (ngModelChange)="setFilterValue(f.id, $event)" [placeholder]="getPlaceholder(f.id) || f.label" />
+    </div>
   </div>
   <button type="button" class="btn btn-primary" (click)="runSearch()">Buscar</button>
 </div>
 
-<div class="view-mode">
-  <label>Ver:</label>
-  <select [(ngModel)]="viewMode" (change)="runSearch()">
-    <option value="both">Productos y transacciones</option>
-    <option value="products">Solo productos</option>
-    <option value="transactions">Solo transacciones</option>
-  </select>
-</div>
-
 <div class="results">
-  <section *ngIf="viewMode === 'products' || viewMode === 'both'">
+  <section class="result-section" *ngIf="viewMode === 'products' || viewMode === 'both'">
     <h2>Productos ({{ totalProducts }})</h2>
     <p *ngIf="loadingProducts">Cargando...</p>
     <table class="table" *ngIf="!loadingProducts && products.length">
@@ -57,7 +59,7 @@
     <p *ngIf="!loadingProducts && !products.length">No hay resultados.</p>
   </section>
 
-  <section *ngIf="viewMode === 'transactions' || viewMode === 'both'">
+  <section class="result-section" *ngIf="viewMode === 'transactions' || viewMode === 'both'">
     <div class="product-history-info" *ngIf="productForHistory">
       <strong>Producto:</strong> {{ productForHistory.name }} — <strong>Stock actual:</strong> {{ productForHistory.stock }}
     </div>
