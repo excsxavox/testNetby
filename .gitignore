@@ -1,0 +1,47 @@
+# Build / compilación
+**/bin/
+**/obj/
+**/out/
+**/dist/
+
+# Bases de datos SQLite (generadas en ejecución)
+*.db
+*.db-shm
+*.db-wal
+
+# .NET
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Node / Angular
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.angular/cache
+/tmp
+/out-tsc
+
+# IDEs
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
+
+# Cobertura y tests
+coverage/
+*.lcov

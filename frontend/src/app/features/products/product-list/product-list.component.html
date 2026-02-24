@@ -1,0 +1,44 @@
+<div class="page-header">
+  <h1>Productos</h1>
+  <a routerLink="/productos/nuevo" class="btn btn-primary">Nuevo producto</a>
+</div>
+
+<div class="filters">
+  <input type="text" [(ngModel)]="nameFilter" placeholder="Buscar por nombre" (keyup.enter)="load()" />
+  <input type="text" [(ngModel)]="categoryFilter" placeholder="Categoría" (keyup.enter)="load()" />
+  <button type="button" class="btn" (click)="load()">Filtrar</button>
+</div>
+
+<div *ngIf="loading" class="loading">Cargando...</div>
+
+<table class="table" *ngIf="result && !loading">
+  <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Categoría</th>
+      <th>Precio</th>
+      <th>Stock</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let p of result.items">
+      <td>{{ p.name }}</td>
+      <td>{{ p.category }}</td>
+      <td>{{ p.price | number:'1.2-2' }}</td>
+      <td>{{ p.stock }}</td>
+      <td class="actions">
+        <a [routerLink]="['/productos/consulta', p.id]" class="btn btn-sm">Ver</a>
+        <a [routerLink]="['/productos/editar', p.id]" class="btn btn-sm">Editar</a>
+        <button type="button" class="btn btn-sm btn-danger" (click)="delete(p.id, p.name)">Eliminar</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p *ngIf="result && result.items.length === 0 && !loading">No hay productos.</p>
+
+<div class="pagination" *ngIf="result && totalPages > 1">
+  <button type="button" [disabled]="page <= 1" (click)="onPageChange(page - 1)">Anterior</button>
+  <span>Página {{ page }} de {{ totalPages }} ({{ result.total }} registros)</span>
+  <button type="button" [disabled]="page >= totalPages" (click)="onPageChange(page + 1)">Siguiente</button>
+</div>

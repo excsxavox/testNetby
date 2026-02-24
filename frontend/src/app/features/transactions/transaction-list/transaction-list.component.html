@@ -1,0 +1,53 @@
+<div class="page-header">
+  <h1>Transacciones</h1>
+  <a routerLink="/transacciones/nueva" class="btn btn-primary">Nueva transacción</a>
+</div>
+
+<div class="filters">
+  <select [(ngModel)]="typeFilter" (change)="load()">
+    <option value="">Todos los tipos</option>
+    <option value="Compra">Compra</option>
+    <option value="Venta">Venta</option>
+  </select>
+  <input type="date" [(ngModel)]="fromFilter" (change)="load()" />
+  <input type="date" [(ngModel)]="toFilter" (change)="load()" />
+  <button type="button" class="btn" (click)="load()">Filtrar</button>
+</div>
+
+<div *ngIf="loading" class="loading">Cargando...</div>
+
+<table class="table" *ngIf="result && !loading">
+  <thead>
+    <tr>
+      <th>Fecha</th>
+      <th>Tipo</th>
+      <th>Producto ID</th>
+      <th>Cantidad</th>
+      <th>Precio unit.</th>
+      <th>Total</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let t of result.items">
+      <td>{{ formatDate(t.date) }}</td>
+      <td>{{ t.type }}</td>
+      <td>{{ t.productId }}</td>
+      <td>{{ t.quantity }}</td>
+      <td>{{ t.unitPrice | number:'1.2-2' }}</td>
+      <td>{{ t.totalPrice | number:'1.2-2' }}</td>
+      <td class="actions">
+        <a [routerLink]="['/transacciones/consulta', t.id]" class="btn btn-sm">Ver</a>
+        <a [routerLink]="['/transacciones/editar', t.id]" class="btn btn-sm">Editar</a>
+        <button type="button" class="btn btn-sm btn-danger" (click)="delete(t.id)">Eliminar</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p *ngIf="result && result.items.length === 0 && !loading">No hay transacciones.</p>
+
+<div class="pagination" *ngIf="result && totalPages > 1">
+  <button type="button" [disabled]="page <= 1" (click)="onPageChange(page - 1)">Anterior</button>
+  <span>Página {{ page }} de {{ totalPages }} ({{ result.total }} registros)</span>
+  <button type="button" [disabled]="page >= totalPages" (click)="onPageChange(page + 1)">Siguiente</button>
+</div>

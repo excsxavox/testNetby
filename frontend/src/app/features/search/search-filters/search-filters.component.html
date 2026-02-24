@@ -1,0 +1,83 @@
+<div class="page-header">
+  <h1>Búsqueda con filtros dinámicos</h1>
+</div>
+
+<div class="filter-setup">
+  <p><strong>Agregar filtro:</strong></p>
+  <div class="filter-buttons">
+    <button type="button" class="btn btn-sm" *ngFor="let af of availableFilters"
+            [disabled]="isFilterActive(af.id)"
+            (click)="addFilter(af.id)">{{ af.label }}</button>
+  </div>
+</div>
+
+<div class="active-filters" *ngIf="activeFilters.length">
+  <p><strong>Filtros activos:</strong></p>
+  <div class="filter-row" *ngFor="let f of activeFilters">
+    <label>{{ f.label }}</label>
+    <input *ngIf="f.id === 'from' || f.id === 'to'" type="date" [value]="f.value" (input)="setFilterValue(f.id, $any($event.target).value)" />
+    <select *ngIf="f.id === 'type'" [value]="f.value" (change)="setFilterValue(f.id, $any($event.target).value)">
+      <option value="">Todos</option>
+      <option value="Compra">Compra</option>
+      <option value="Venta">Venta</option>
+    </select>
+    <input *ngIf="f.id !== 'from' && f.id !== 'to' && f.id !== 'type'" type="text" [value]="f.value" (input)="setFilterValue(f.id, $any($event.target).value)" [placeholder]="f.label" />
+    <button type="button" class="btn btn-sm btn-danger" (click)="removeFilter(f.id)">Quitar</button>
+  </div>
+  <button type="button" class="btn btn-primary" (click)="runSearch()">Buscar</button>
+</div>
+
+<div class="view-mode">
+  <label>Ver:</label>
+  <select [(ngModel)]="viewMode" (change)="runSearch()">
+    <option value="both">Productos y transacciones</option>
+    <option value="products">Solo productos</option>
+    <option value="transactions">Solo transacciones</option>
+  </select>
+</div>
+
+<div class="results">
+  <section *ngIf="viewMode === 'products' || viewMode === 'both'">
+    <h2>Productos ({{ totalProducts }})</h2>
+    <p *ngIf="loadingProducts">Cargando...</p>
+    <table class="table" *ngIf="!loadingProducts && products.length">
+      <thead>
+        <tr><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Stock</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of products">
+          <td>{{ p.name }}</td>
+          <td>{{ p.category }}</td>
+          <td>{{ p.price | number:'1.2-2' }}</td>
+          <td>{{ p.stock }}</td>
+          <td><a [routerLink]="['/productos/consulta', p.id]" class="btn btn-sm">Ver</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="!loadingProducts && !products.length">No hay resultados.</p>
+  </section>
+
+  <section *ngIf="viewMode === 'transactions' || viewMode === 'both'">
+    <div class="product-history-info" *ngIf="productForHistory">
+      <strong>Producto:</strong> {{ productForHistory.name }} — <strong>Stock actual:</strong> {{ productForHistory.stock }}
+    </div>
+    <h2>Transacciones ({{ totalTransactions }})</h2>
+    <p *ngIf="loadingTransactions">Cargando...</p>
+    <table class="table" *ngIf="!loadingTransactions && transactions.length">
+      <thead>
+        <tr><th>Fecha</th><th>Tipo</th><th>Producto</th><th>Cant.</th><th>Total</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of transactions">
+          <td>{{ formatDate(t.date) }}</td>
+          <td>{{ t.type }}</td>
+          <td>{{ t.productId }}</td>
+          <td>{{ t.quantity }}</td>
+          <td>{{ t.totalPrice | number:'1.2-2' }}</td>
+          <td><a [routerLink]="['/transacciones/consulta', t.id]" class="btn btn-sm">Ver</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="!loadingTransactions && !transactions.length">No hay resultados.</p>
+  </section>
+</div>
